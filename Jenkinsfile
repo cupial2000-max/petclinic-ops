@@ -124,6 +124,15 @@ runCommand("docker run -d --name burger-petclinic --network burger-net -p 127.0.
         }
     }
 }
+        stage('Database Backup') {
+    steps {
+        script {
+            runCommand('docker exec burger-db pg_dump -U petclinic -d petclinic -f /tmp/petclinic.sql')
+            runCommand('docker cp burger-db:/tmp/petclinic.sql petclinic-backup.sql')
+        }
+        archiveArtifacts artifacts: 'petclinic-backup.sql'
+    }
+}
         stage('Environment') {
     steps {
         script {
