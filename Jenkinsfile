@@ -1,43 +1,32 @@
+def runCommand(String command, boolean returnStatus = false) {
+    if (isUnix()) {
+        return sh(script: command, returnStatus: returnStatus)
+    }
+    return bat(script: command, returnStatus: returnStatus)
+}
 
 pipeline {
     agent any
-
     tools {
         jdk 'Java'
     }
-
-    environment {
-        JAVA_HOME = tool 'Java'
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
     }
-
+    environment {
+        DOCKER_IMAGE = "burger-petclinic:${env.BUILD_NUMBER}"
+    }
     stages {
-        stage('Initialize') {
+        stage('Operations') {
             steps {
-                echo 'Initializing pipeline...'
+                checkout scm
             }
         }
-
-        stage('Checkout') {
+        stage('Application') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/spring-projects/spring-petclinic.git'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                bat '.\\mvnw.cmd clean package'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                bat '.\\mvnw.cmd test'
-            }
-
-            post {
-                always {
-                    junit 'target\\surefire-reports\\*.xml'
+                dir('app') {
+                    git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
                 }
             }
         }
