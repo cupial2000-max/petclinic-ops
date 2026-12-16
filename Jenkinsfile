@@ -70,7 +70,7 @@ stage('Run') {
     steps {
         script {
             runCommand('docker rm -f burger-petclinic', true)
-            runCommand("docker run -d --name burger-petclinic -p 127.0.0.1:8090:8080 -e MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health ${env.DOCKER_IMAGE}")
+            runCommand("docker run -d --name burger-petclinic --network burger-net -p 127.0.0.1:8090:8080 -e MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health ${env.DOCKER_IMAGE}")
         }
     }
 }
