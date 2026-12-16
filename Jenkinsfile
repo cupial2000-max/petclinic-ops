@@ -17,7 +17,26 @@ pipeline {
     environment {
         DOCKER_IMAGE = "burger-petclinic:${env.BUILD_NUMBER}"
     }
+    
     stages {
+        stage('Build') {
+    steps {
+        dir('app') {
+            script {
+                if (isUnix()) {
+                    sh 'sh ./mvnw -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
+                } else {
+                    bat 'mvnw.cmd -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
+                }
+            }
+        }
+    }
+    post {
+        always {
+            junit testResults: 'app/target/surefire-reports/*.xml', allowEmptyResults: true
+        }
+    }
+}
         stage('Operations') {
             steps {
                 checkout scm
