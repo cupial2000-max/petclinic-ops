@@ -57,6 +57,15 @@ pipeline {
         }
     }
 }
+        stage('Network') {
+    steps {
+        script {
+            if (runCommand('docker network inspect burger-net', true) != 0) {
+                runCommand('docker network create burger-net')
+            }
+        }
+    }
+}
 stage('Run') {
     steps {
         script {
