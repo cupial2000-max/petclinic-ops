@@ -89,6 +89,17 @@ stage('Run') {
         }
     }
 }
+        stage('Proxy') {
+    steps {
+        script {
+            def proxyImage = "burger-proxy:${env.BUILD_NUMBER}"
+            docker.build(proxyImage, 'nginx')
+            runCommand("docker run --rm --network burger-net ${proxyImage} nginx -t")
+            runCommand('docker rm -f burger-proxy', true)
+            runCommand("docker run -d --name burger-proxy --network burger-net -p 127.0.0.1:8091:80 ${proxyImage}")
+        }
+    }
+}
         stage('Environment') {
     steps {
         script {
