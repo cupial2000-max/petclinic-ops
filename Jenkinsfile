@@ -74,6 +74,21 @@ stage('Run') {
         }
     }
 }
+    stage('After Run') {
+    steps {
+        script {
+            runCommand('docker ps --filter name=burger-petclinic')
+        }
+        echo 'Run zakonczony. Jenkins wykonuje kolejny etap.'
+    }
+}
+        stage('Connection') {
+    steps {
+        script {
+            runCommand('docker run --rm --network burger-net curlimages/curl:8.18.0 --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 --max-time 5 http://burger-petclinic:8080/actuator/health')
+        }
+    }
+}
         stage('Environment') {
     steps {
         script {
