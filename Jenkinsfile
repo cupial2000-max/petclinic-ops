@@ -133,6 +133,17 @@ runCommand("docker run -d --name burger-petclinic --network burger-net -p 127.0.
         archiveArtifacts artifacts: 'petclinic-backup.sql'
     }
 }
+        stage('Restore Check') {
+    steps {
+        script {
+            runCommand('docker exec burger-db dropdb --if-exists -U petclinic petclinic_restore')
+            runCommand('docker exec burger-db createdb -U petclinic petclinic_restore')
+            runCommand('docker exec burger-db psql -v ON_ERROR_STOP=1 -U petclinic -d petclinic_restore -f /tmp/petclinic.sql')
+            runCommand('docker exec burger-db psql -U petclinic -d petclinic -c "SELECT count(*) FROM owners"')
+            runCommand('docker exec burger-db psql -U petclinic -d petclinic_restore -c "SELECT count(*) FROM owners"')
+        }
+    }
+}
         stage('Environment') {
     steps {
         script {
