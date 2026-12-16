@@ -19,6 +19,18 @@ pipeline {
     }
     
     stages {
+                stage('Operations') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Application') {
+            steps {
+                dir('app') {
+                    git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
+                }
+            }
+        }
         stage('Build') {
     steps {
         dir('app') {
@@ -45,18 +57,7 @@ pipeline {
         }
     }
 }
-        stage('Operations') {
-            steps {
-                checkout scm
-            }
-        }
-        stage('Application') {
-            steps {
-                dir('app') {
-                    git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
-                }
-            }
-        }
+
         stage('Environment') {
     steps {
         script {
