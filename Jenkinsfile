@@ -144,6 +144,14 @@ runCommand("docker run -d --name burger-petclinic --network burger-net -p 127.0.
         }
     }
 }
+        stage('Metrics') {
+    steps {
+        script {
+            runCommand('docker run --rm --network burger-net curlimages/curl:8.18.0 --fail --silent --show-error --max-time 5 http://burger-petclinic:8080/actuator/metrics/jvm.memory.used')
+            runCommand('docker run --rm --network burger-net curlimages/curl:8.18.0 --fail --silent --show-error --max-time 5 http://burger-petclinic:8080/actuator/metrics/http.server.requests')
+        }
+    }
+}
         stage('Environment') {
     steps {
         script {
